@@ -16,6 +16,38 @@
   },
   "products": [
     {
+      "id": "winter-knit",
+      "name": "Ribbed Knit Sweater",
+      "cat": "Sweater",
+      "type": "sweater",
+      "price": 999,
+      "op": null,
+      "badge": "Winter",
+      "imgs": [
+        "wk1",
+        "wk2",
+        "wk3",
+        "wk4"
+      ],
+      "colors": [
+        {
+          "hex": "#3a2d26",
+          "name": "Brown"
+        },
+        {
+          "hex": "#1b2439",
+          "name": "Navy"
+        }
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "desc": "Heavyweight ribbed-knit crewneck with a relaxed, boxy fit — the first piece of our winter collection. Soft, warm and made to layer. Available in Brown and Navy.",
+      "fabric": "Chunky ribbed cotton-blend knit. Machine wash cold, inside out. Reshape and lay flat to dry."
+    },
+    {
       "id": "lightning-hoodie",
       "name": "Night Spine Hoodie",
       "cat": "Hoodie",

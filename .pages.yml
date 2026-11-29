@@ -35,7 +35,7 @@ content:
             label: Type (controls the shop filter)
             type: select
             options:
-              values: [hoodie, tee, shirt, pant]
+              values: [sweater, hoodie, tee, shirt, pant]
           - { name: price, label: "Price (৳)", type: number }
           - { name: op, label: "Old price (leave blank for none)", type: number }
           - { name: badge, label: "Badge (leave blank for none)", type: string }
