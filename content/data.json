@@ -16,6 +16,40 @@
   },
   "products": [
     {
+      "id": "box-fit-hoodie",
+      "name": "Box Fit Hoodie",
+      "cat": "Hoodie",
+      "type": "hoodie",
+      "price": 999,
+      "op": null,
+      "badge": "Winter",
+      "imgs": [
+        "bh1",
+        "bh2",
+        "bh3",
+        "bh4",
+        "bh5",
+        "bh6"
+      ],
+      "colors": [
+        {
+          "hex": "#000000",
+          "name": "Black"
+        },
+        {
+          "hex": "#4a3526",
+          "name": "Espresso"
+        }
+      ],
+      "sizes": [
+        "M",
+        "L",
+        "XL"
+      ],
+      "desc": "Heavy winter fleece in a box fit — cropped length, wider through the body and shorter at the hem. Unisex, made to fit everyone. Available in Espresso and Black.",
+      "fabric": "Heavy brushed winter fleece. Machine wash cold, inside out. Reshape and dry flat. Delivery: Dhaka ৳70 · Outside Dhaka ৳120. Not sure of your size? Send your height & weight and we'll pick the exact fit for you."
+    },
+    {
       "id": "winter-knit",
       "name": "Ribbed Knit Sweater",
       "cat": "Sweater",
