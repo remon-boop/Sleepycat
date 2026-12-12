@@ -680,6 +680,7 @@ textarea.adm-inp{min-height:70px;resize:vertical}
     <div class="wish-wrap" onclick="go('wish')"><span>♡</span><span id="wish-badge">0</span></div>
     <button class="nav-icon-btn" onclick="openSMod()">SZ</button>
     <div class="cart-wrap" onclick="openCart()"><span>⊕</span><span id="cbadge">0</span></div>
+    <button class="nav-icon-btn acct-btn" id="acct-btn" onclick="owlAccount()" title="Sign in"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 4-6.2 8-6.2s8 2.2 8 6.2"/></svg><i class="acct-dot"></i></button>
     <button id="burger" onclick="document.getElementById('mmenu').classList.add('open')">☰</button>
   </div>
 </nav>
@@ -1962,6 +1963,11 @@ function addFromPD(){
 // ═══ CHECKOUT (bKash + COD -> WhatsApp) ═══
 const OWL_BKASH='01789053188';
 const OWL_WA='8801410053188'; // WhatsApp Business number (order routing)
+// ── Google sign-in (orders require login) ──
+var OWL_GOOGLE_CLIENT_ID=''; // paste your Google OAuth Client ID here (xxxx.apps.googleusercontent.com)
+var OWL_REQUIRE_LOGIN=true;
+var owlUser=null; try{owlUser=JSON.parse(localStorage.getItem('owl_user')||'null');}catch(e){}
+var pendingCheckout=false;
 let chkMethod='bkash';
 function buyNow(){
   if(!currentProduct)return;
@@ -1971,8 +1977,10 @@ function buyNow(){
 }
 function openCheckout(){
   if(!cart.length){toast('Your bag is empty');return;}
+  if(OWL_REQUIRE_LOGIN && OWL_GOOGLE_CLIENT_ID && !owlUser){ pendingCheckout=true; openLoginModal(); return; }
   chkPay('bkash');
   renderCheckout();
+  try{ if(owlUser){var _nm=document.getElementById('chk-name'); if(_nm&&!_nm.value)_nm.value=owlUser.name||'';} }catch(e){}
   document.getElementById('cdrw').classList.remove('open');
   document.getElementById('colv').classList.remove('open');
   document.getElementById('chk').classList.add('open');
@@ -1998,6 +2006,7 @@ function chkPay(m){
 function copyNum(){try{navigator.clipboard.writeText(OWL_BKASH);toast('bKash number copied');}catch(e){toast('Number: '+OWL_BKASH);}}
 function placeOrder(){
   if(!cart.length){toast('Your bag is empty');return;}
+  if(OWL_REQUIRE_LOGIN && OWL_GOOGLE_CLIENT_ID && !owlUser){ pendingCheckout=true; openLoginModal(); return; }
   const name=document.getElementById('chk-name').value.trim();
   const phone=document.getElementById('chk-phone').value.trim();
   const addr=document.getElementById('chk-addr').value.trim();
@@ -2008,7 +2017,9 @@ function placeOrder(){
   let msg='\u{1F989} *OWL WEAR — New Order*\n\n*Items:*\n';
   cart.forEach(i=>{ msg+='• '+i.name+' ('+i.color+', '+i.size+') x '+i.qty+' — ৳'+(i.price*i.qty).toLocaleString()+'\n'; });
   msg+='\nSubtotal: ৳'+sub.toLocaleString()+'\nDelivery ('+area+'): '+(ship?('৳'+ship):'FREE')+'\n*Total: ৳'+tot.toLocaleString()+'*\n\n';
-  msg+='*Customer:*\nName: '+name+'\nPhone: '+phone+'\nAddress: '+addr+'\n\n';
+  msg+='*Customer:*\nName: '+name+'\nPhone: '+phone+'\nAddress: '+addr+'\n';
+  if(owlUser&&owlUser.email){msg+='Account: '+owlUser.email+' (Google verified)\n';}
+  msg+='\n';
   if(chkMethod==='bkash'){
     const snd=document.getElementById('chk-bk-sender').value.trim();
     const txn=document.getElementById('chk-bk-txn').value.trim();
@@ -2586,6 +2597,73 @@ window.addEventListener('load',()=>{
   // Launch is live: auto countdown teaser disabled (kept reachable via code only)
   window.addEventListener('load',function(){ return; });
 })();
+</script>
+
+
+<style id="glogin-style">
+.acct-btn{position:relative;font-size:14px;line-height:0}
+.acct-btn.on{color:#8cb8d9}
+.acct-dot{display:none;position:absolute;top:1px;right:1px;width:7px;height:7px;border-radius:50%;background:#8cb8d9;border:1px solid #000}
+.acct-btn.on .acct-dot{display:block}
+#glogin{position:fixed;inset:0;z-index:9300;display:none;align-items:center;justify-content:center;padding:5vh 6vw}
+#glogin.open{display:flex}
+.gl-bg{position:absolute;inset:0;background:rgba(3,5,8,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gl-box{position:relative;z-index:2;max-width:380px;width:100%;background:#0c1118;border:1px solid rgba(140,184,217,.25);border-radius:14px;padding:2.4rem 2rem;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.gl-x{position:absolute;top:12px;right:14px;background:none;border:none;color:rgba(255,255,255,.5);font-size:20px;cursor:pointer;line-height:1}
+.gl-x:hover{color:#fff}
+.gl-owl{width:46px;height:46px;border-radius:9px;margin:0 auto .9rem;display:block}
+.gl-h{font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.02em;font-size:26px;color:#fff;margin:0 0 .5rem}
+.gl-sub{font-family:'Barlow',sans-serif;font-weight:300;color:rgba(255,255,255,.72);font-size:14px;line-height:1.5;margin:0 0 1.6rem}
+.gl-btn-wrap{display:flex;justify-content:center;min-height:44px;margin-bottom:1rem}
+.gl-note{font-family:'Space Mono',monospace;font-size:11px;color:#8cb8d9;line-height:1.6;margin:0 0 1rem}
+.gl-fine{font-family:'Barlow',sans-serif;font-size:11px;color:rgba(255,255,255,.4);margin:.4rem 0 0}
+</style>
+<div id="glogin" role="dialog" aria-label="Sign in to order">
+  <div class="gl-bg" onclick="closeLogin()"></div>
+  <div class="gl-box">
+    <button class="gl-x" onclick="closeLogin()" aria-label="Close">&times;</button>
+    <img class="gl-owl" src="favicon.png" alt="OWL WEAR">
+    <h3 class="gl-h">Sign in to order</h3>
+    <p class="gl-sub">Please continue with Google to place your order &mdash; quick, secure, and we&rsquo;ll know it&rsquo;s really you.</p>
+    <div id="gbtn" class="gl-btn-wrap"></div>
+    <p id="gnote" class="gl-note" style="display:none">Google sign-in isn&rsquo;t switched on yet.</p>
+    <p class="gl-fine">We only use your name &amp; email to confirm your order.</p>
+  </div>
+</div>
+<script>
+/* ===== GOOGLE SIGN-IN (orders require login) ===== */
+function owlInitGIS(){ if(!(window.google&&google.accounts&&google.accounts.id)||!OWL_GOOGLE_CLIENT_ID)return;
+  try{ google.accounts.id.initialize({client_id:OWL_GOOGLE_CLIENT_ID, callback:owlGoogleCred}); }catch(e){} }
+function owlLoadGIS(cb){
+  if(!OWL_GOOGLE_CLIENT_ID){cb&&cb();return;}
+  if(window.google&&google.accounts&&google.accounts.id){cb&&cb();return;}
+  if(document.getElementById('gis-sdk')){var t=setInterval(function(){if(window.google&&google.accounts&&google.accounts.id){clearInterval(t);owlInitGIS();cb&&cb();}},150);return;}
+  var s=document.createElement('script');s.id='gis-sdk';s.src='https://accounts.google.com/gsi/client';s.async=true;s.defer=true;
+  s.onload=function(){owlInitGIS();cb&&cb();};document.head.appendChild(s);
+}
+function owlRenderGBtn(){ owlLoadGIS(function(){ var el=document.getElementById('gbtn'); if(!el)return; el.innerHTML='';
+  try{ google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:280}); }catch(e){} }); }
+function owlDecodeJwt(tok){ try{var p=tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  var j=decodeURIComponent(atob(p).split('').map(function(c){return '%'+('00'+c.charCodeAt(0).toString(16)).slice(-2);}).join('')); return JSON.parse(j);}catch(e){return null;} }
+function owlGoogleCred(resp){ var d=owlDecodeJwt(resp&&resp.credential); if(!d){toast('Sign-in failed, try again');return;}
+  owlUser={name:d.name||'',email:d.email||'',pic:d.picture||'',sub:d.sub||''};
+  try{localStorage.setItem('owl_user',JSON.stringify(owlUser));}catch(e){}
+  updateAccountUI(); var _proceed=pendingCheckout; closeLogin(); toast('Signed in as '+(owlUser.name||owlUser.email));
+  if(window.gtag)gtag('event','login',{method:'Google'});
+  if(_proceed){ setTimeout(openCheckout,150); } }
+function openLoginModal(){ var m=document.getElementById('glogin'); if(!m)return;
+  m.classList.add('open'); document.body.style.overflow='hidden';
+  if(OWL_GOOGLE_CLIENT_ID){ document.getElementById('gbtn').style.display=''; document.getElementById('gnote').style.display='none'; owlRenderGBtn(); }
+  else { document.getElementById('gbtn').style.display='none'; document.getElementById('gnote').style.display=''; } }
+function closeLogin(){ var m=document.getElementById('glogin'); if(m)m.classList.remove('open'); document.body.style.overflow=''; pendingCheckout=false; }
+function owlSignOut(){ owlUser=null; try{localStorage.removeItem('owl_user');}catch(e){}
+  if(window.google&&google.accounts&&google.accounts.id){try{google.accounts.id.disableAutoSelect();}catch(e){}}
+  updateAccountUI(); toast('Signed out'); }
+function owlAccount(){ if(owlUser){ if(confirm('Signed in as '+(owlUser.name||owlUser.email)+'.\nSign out?')) owlSignOut(); } else { openLoginModal(); } }
+function updateAccountUI(){ var btn=document.getElementById('acct-btn'); if(!btn)return;
+  if(owlUser){ btn.classList.add('on'); btn.title='Signed in: '+(owlUser.name||owlUser.email); }
+  else { btn.classList.remove('on'); btn.title='Sign in'; } }
+window.addEventListener('load',function(){ updateAccountUI(); if(OWL_GOOGLE_CLIENT_ID) owlLoadGIS(); });
 </script>
 
 </body></html>
