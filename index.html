@@ -680,7 +680,7 @@ textarea.adm-inp{min-height:70px;resize:vertical}
     <div class="wish-wrap" onclick="go('wish')"><span>♡</span><span id="wish-badge">0</span></div>
     <button class="nav-icon-btn" onclick="openSMod()">SZ</button>
     <div class="cart-wrap" onclick="openCart()"><span>⊕</span><span id="cbadge">0</span></div>
-    <button class="nav-icon-btn acct-btn" id="acct-btn" onclick="owlAccount()" title="Sign in"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 4-6.2 8-6.2s8 2.2 8 6.2"/></svg><i class="acct-dot"></i></button>
+    <button class="nav-icon-btn acct-btn" id="acct-btn" onclick="owlAccount()" title="Sign in"><svg class="acct-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c0-4 4-6.2 8-6.2s8 2.2 8 6.2"/></svg><img id="acct-av" class="acct-av" alt=""><i class="acct-dot"></i></button>
     <button id="burger" onclick="document.getElementById('mmenu').classList.add('open')">☰</button>
   </div>
 </nav>
@@ -2031,6 +2031,7 @@ function placeOrder(){
     cart.forEach(i=>{ const p=PRODUCTS.find(x=>x.name===i.name); msg+='• '+i.name+' ('+i.color+', '+i.size+')'+((p&&p.desc)?(' — '+p.desc):'')+'\n'; });
   }
   window.open('https://wa.me/'+OWL_WA+'?text='+encodeURIComponent(msg),'_blank');
+  try{ if(owlUser) owlAddSpend(tot); }catch(e){}
   toast('Opening WhatsApp…');
 }
 
@@ -2600,6 +2601,43 @@ window.addEventListener('load',()=>{
 </script>
 
 
+<style id="acctmenu-style">
+.acct-av{display:none;width:22px;height:22px;border-radius:50%;object-fit:cover;border:1.5px solid #8cb8d9}
+#acctmenu{position:fixed;inset:0;z-index:9400;display:none}
+#acctmenu.open{display:block}
+.am-bg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.am-card{position:absolute;top:60px;right:16px;width:290px;background:#0c1118;border:1px solid rgba(140,184,217,.28);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;animation:amIn .2s ease}
+@keyframes amIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.am-top{display:flex;align-items:center;gap:.8rem;padding:1.1rem 1.1rem .9rem;border-bottom:1px solid rgba(255,255,255,.07)}
+.am-av{width:46px;height:46px;border-radius:50%;flex:0 0 46px;background:#8cb8d9;color:#06090e;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;overflow:hidden}
+.am-av img{width:100%;height:100%;object-fit:cover}
+.am-name{font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;font-size:16px;color:#fff;line-height:1.1}
+.am-email{font-family:'Barlow',sans-serif;font-size:12px;color:rgba(255,255,255,.55);word-break:break-all}
+.am-stat{padding:.5rem 1.1rem}
+.am-hl{display:flex;align-items:baseline;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.am-hl:last-child{border-bottom:none}
+.am-hl span{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+.am-hl b{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:19px;color:#fff}
+.am-hl b#am-spent{color:#8cb8d9}
+.am-tierpill{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#8cb8d9;border:1px solid rgba(140,184,217,.4);padding:3px 9px;border-radius:20px}
+.am-signout{width:100%;background:transparent;border:none;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.75);font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:13px;padding:.9rem;cursor:pointer;transition:.2s}
+.am-signout:hover{background:rgba(255,255,255,.05);color:#fff}
+</style>
+<div id="acctmenu" role="dialog" aria-label="Account">
+  <div class="am-bg" onclick="closeAcct()"></div>
+  <div class="am-card">
+    <div class="am-top">
+      <div class="am-av" id="am-av">F</div>
+      <div style="min-width:0"><div class="am-name" id="am-name">Member</div><div class="am-email" id="am-email"></div></div>
+    </div>
+    <div class="am-stat">
+      <div class="am-hl"><span>Total spent</span><b id="am-spent">৳0</b></div>
+      <div class="am-hl"><span>Orders placed</span><b id="am-orders">0</b></div>
+      <div class="am-hl"><span>Status</span><span class="am-tierpill" id="am-tier">Member</span></div>
+    </div>
+    <button class="am-signout" onclick="owlSignOut();closeAcct()">Sign out</button>
+  </div>
+</div>
 <style id="glogin-style">
 .acct-btn{position:relative;font-size:14px;line-height:0}
 .acct-btn.on{color:#8cb8d9}
@@ -2659,10 +2697,29 @@ function closeLogin(){ var m=document.getElementById('glogin'); if(m)m.classList
 function owlSignOut(){ owlUser=null; try{localStorage.removeItem('owl_user');}catch(e){}
   if(window.google&&google.accounts&&google.accounts.id){try{google.accounts.id.disableAutoSelect();}catch(e){}}
   updateAccountUI(); toast('Signed out'); }
-function owlAccount(){ if(owlUser){ if(confirm('Signed in as '+(owlUser.name||owlUser.email)+'.\nSign out?')) owlSignOut(); } else { openLoginModal(); } }
+function owlSpendKey(){return 'owl_spend_'+((owlUser&&owlUser.email)||'anon');}
+function owlGetSpend(){try{return JSON.parse(localStorage.getItem(owlSpendKey())||'{"total":0,"count":0}');}catch(e){return {total:0,count:0};}}
+function owlAddSpend(amt){var s=owlGetSpend();s.total=(s.total||0)+(amt||0);s.count=(s.count||0)+1;try{localStorage.setItem(owlSpendKey(),JSON.stringify(s));}catch(e){}}
+function owlTier(total){ if(total>=10000)return 'Gold'; if(total>=3000)return 'Silver'; return 'Member'; }
+function renderAcct(){ if(!owlUser)return;
+  document.getElementById('am-name').textContent=owlUser.name||'OWL WEAR member';
+  document.getElementById('am-email').textContent=owlUser.email||'';
+  var av=document.getElementById('am-av');
+  if(owlUser.pic){av.innerHTML='<img src="'+owlUser.pic+'" alt="" referrerpolicy="no-referrer">';}
+  else{av.textContent=(owlUser.name||owlUser.email||'?').trim().charAt(0).toUpperCase();}
+  var s=owlGetSpend();
+  document.getElementById('am-spent').textContent='\u09f3'+(s.total||0).toLocaleString();
+  document.getElementById('am-orders').textContent=(s.count||0);
+  document.getElementById('am-tier').textContent=owlTier(s.total||0);
+}
+function owlAccount(){ if(!owlUser){ openLoginModal(); return; } renderAcct(); document.getElementById('acctmenu').classList.add('open'); }
+function closeAcct(){ var m=document.getElementById('acctmenu'); if(m)m.classList.remove('open'); }
 function updateAccountUI(){ var btn=document.getElementById('acct-btn'); if(!btn)return;
-  if(owlUser){ btn.classList.add('on'); btn.title='Signed in: '+(owlUser.name||owlUser.email); }
-  else { btn.classList.remove('on'); btn.title='Sign in'; } }
+  var av=document.getElementById('acct-av'), sv=btn.querySelector('.acct-svg');
+  if(owlUser){ btn.classList.add('on'); btn.title=(owlUser.name||owlUser.email);
+    if(owlUser.pic&&av){ av.src=owlUser.pic; av.setAttribute('referrerpolicy','no-referrer'); av.style.display='block'; if(sv)sv.style.display='none'; }
+    else { if(av)av.style.display='none'; if(sv)sv.style.display=''; } }
+  else { btn.classList.remove('on'); btn.title='Sign in'; if(av)av.style.display='none'; if(sv)sv.style.display=''; } }
 window.addEventListener('load',function(){ updateAccountUI(); if(OWL_GOOGLE_CLIENT_ID) owlLoadGIS(); });
 </script>
 
