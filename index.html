@@ -658,7 +658,7 @@ textarea.adm-inp{min-height:70px;resize:vertical}
 .wl-card img{width:100%;height:170px;object-fit:cover;border-radius:8px;display:block;background:#0d141c}
 .wl-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:#fff}
 .wl-price{font-family:'Space Mono',monospace;font-size:12px;color:#8cb8d9}
-.ws-tape{position:absolute;left:-6%;right:-6%;overflow:hidden;background:#ff3a3a;padding:7px 0;z-index:5;pointer-events:none}
+.ws-tape{position:absolute;left:-6%;right:-6%;overflow:hidden;background:#8cb8d9;padding:7px 0;z-index:5;pointer-events:none}
 .ws-tape-top{top:14px;transform:rotate(-1.5deg)}
 .ws-tape-bot{bottom:14px;transform:rotate(1.5deg)}
 .ws-tape-run{display:inline-flex;white-space:nowrap;animation:wsTape 22s linear infinite}
@@ -997,33 +997,6 @@ textarea.adm-inp{min-height:70px;resize:vertical}
     </div>
   </section>
 
-<style id="seal-style">
-#winterSec .ws-eyebrow{color:#ff6a6a}
-#winterSec .lockwrap{position:relative;cursor:pointer;display:inline-block;margin:2rem auto 0;-webkit-tap-highlight-color:transparent}
-.seal{position:relative;width:min(340px,78vw);aspect-ratio:1/1.05;margin:0 auto;animation:sealShake .24s infinite linear}
-@keyframes sealShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-1px,.6px)}40%{transform:translate(1px,-.6px)}60%{transform:translate(-.6px,-1px)}80%{transform:translate(.8px,1px)}}
-.lockwrap.open .seal{animation:none}
-.seal-panel{position:absolute;inset:0;border-radius:12px;background:linear-gradient(160deg,#0d141d,#06090e);overflow:hidden;border:1px solid rgba(255,70,70,.32);box-shadow:inset 0 0 70px rgba(0,0,0,.65),0 30px 60px rgba(0,0,0,.55);transition:border-color .25s}
-.seal-panel::before{content:"";position:absolute;inset:12px;border:1px dashed rgba(255,255,255,.13);border-radius:8px;pointer-events:none}
-.seal-wm{position:absolute;left:14%;top:17%;width:72%;opacity:.045;filter:brightness(0) invert(1);pointer-events:none}
-.seal-meta{position:absolute;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;color:rgba(255,120,120,.55);text-transform:uppercase}
-.seal-tl{top:18px;left:18px}.seal-br{bottom:18px;right:18px}
-.seal-wax{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ff8a8a,#d40000 58%,#8a0000);box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 3px 8px rgba(255,255,255,.35),inset 0 -5px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:4;animation:waxPulse 2.2s ease infinite}
-.seal-wax::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px dashed rgba(255,255,255,.3)}
-.seal-wax img{width:50%;filter:brightness(0) invert(1);opacity:.95;position:relative;z-index:1}
-@keyframes waxPulse{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 3px 8px rgba(255,255,255,.35),inset 0 -5px 10px rgba(0,0,0,.4),0 0 0 0 rgba(255,40,40,.5)}50%{box-shadow:0 8px 22px rgba(0,0,0,.55),inset 0 3px 8px rgba(255,255,255,.35),inset 0 -5px 10px rgba(0,0,0,.4),0 0 0 16px rgba(255,40,40,0)}}
-.seal-tape{position:absolute;left:-16%;right:-16%;top:50%;height:40px;background:linear-gradient(180deg,#ff3a3a,#c40000);display:flex;align-items:center;overflow:hidden;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 2px 5px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.35)}
-.seal-tape-a{transform:translateY(-50%) rotate(27deg)}
-.seal-tape-b{transform:translateY(-50%) rotate(-27deg)}
-.seal-run{display:inline-flex;white-space:nowrap;animation:sealRun 9s linear infinite;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:15px;letter-spacing:.07em;color:#190000;text-transform:uppercase}
-.seal-run span{padding:0 14px}
-.seal-run span::after{content:"\2715";margin-left:14px;opacity:.5;font-size:11px}
-@keyframes sealRun{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.lockwrap:hover .seal-panel{border-color:#ff5a5a}
-.lockwrap.open .seal-tape-a{transform:translate(-55%,-50%) rotate(27deg);opacity:0;transition:transform .6s cubic-bezier(.3,1,.4,1),opacity .6s}
-.lockwrap.open .seal-tape-b{transform:translate(55%,-50%) rotate(-27deg);opacity:0;transition:transform .6s cubic-bezier(.3,1,.4,1),opacity .6s}
-.lockwrap.open .seal-wax{transform:translate(-50%,-50%) scale(1.5) rotate(18deg);opacity:0;transition:.55s}
-</style>
 <section id="winterSec">
     <canvas id="ws-canvas"></canvas>
     <div class="ws-tape ws-tape-top"><div class="ws-tape-run"><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span></div></div>
@@ -1031,18 +1004,23 @@ textarea.adm-inp{min-height:70px;resize:vertical}
       <p class="ws-eyebrow">&#9888; Restricted &middot; Drop &#8470;001</p>
       <h2 class="ws-title"><span class="a">Sealed</span><span class="b">For Now</span></h2>
       <p class="ws-sub">The winter drop is live &mdash; but under lock. Break the seal to reveal it.</p>
-      <div class="lockwrap" id="lockwrap" onclick="unlockWinter()" role="button" tabindex="0" aria-label="Break the seal">
-        <div class="seal">
-          <div class="seal-panel">
-            <img class="seal-wm" src="owl-mark.svg" alt="">
-            <span class="seal-meta seal-tl">Vault &#8470;001</span>
-            <span class="seal-meta seal-br">Winter 2026</span>
-            <div class="seal-wax"><img src="owl-mark.svg" alt="OWL WEAR"></div>
-          </div>
-          <div class="seal-tape seal-tape-a"><div class="seal-run"><span>Sealed</span><span>Do Not Open</span><span>Coming Soon</span><span>Sealed</span><span>Do Not Open</span><span>Coming Soon</span></div></div>
-          <div class="seal-tape seal-tape-b"><div class="seal-run"><span>Restricted</span><span>Winter 2026</span><span>Owl Wear</span><span>Restricted</span><span>Winter 2026</span><span>Owl Wear</span></div></div>
-        </div>
-        <p class="lk-cap" id="lk-cap">&#128274; Tap to break the seal</p>
+      <div class="lockwrap" id="lockwrap" onclick="unlockWinter()" role="button" tabindex="0" aria-label="Unlock the Winter Collection">
+        <span class="lk-stamp">Sealed</span>
+        <svg class="lk-svg" viewBox="0 0 480 236" xmlns="http://www.w3.org/2000/svg">
+          <g class="lk-chain lk-chainL">
+            <ellipse cx="40" cy="150" rx="17" ry="10"/><ellipse cx="74" cy="150" rx="17" ry="10"/>
+            <ellipse cx="108" cy="150" rx="17" ry="10"/><ellipse cx="142" cy="150" rx="17" ry="10"/>
+          </g>
+          <g class="lk-chain lk-chainR">
+            <ellipse cx="440" cy="150" rx="17" ry="10"/><ellipse cx="406" cy="150" rx="17" ry="10"/>
+            <ellipse cx="372" cy="150" rx="17" ry="10"/><ellipse cx="338" cy="150" rx="17" ry="10"/>
+          </g>
+          <path class="lk-shackle" d="M212 126 L212 96 A28 28 0 0 1 268 96 L268 126"/>
+          <rect class="lk-body" x="194" y="122" width="92" height="90" rx="14"/>
+          <circle class="lk-key" cx="240" cy="158" r="8"/>
+          <rect class="lk-key" x="236" y="162" width="8" height="22" rx="3"/>
+        </svg>
+        <p class="lk-cap" id="lk-cap">&#128274; Tap the lock to break the seal</p>
       </div>
       <p class="ws-term" id="ws-term">&gt; ACCESS: LOCKED</p>
     </div>
@@ -2657,22 +2635,7 @@ setTimeout(function(){var l=document.getElementById('loader');if(l&&getComputedS
     var m=document.getElementById('wlaunch'); if(!m) return; m.classList.remove('show');
     setTimeout(function(){m.style.display='none';},700);
   };
-  window.owlRattle=function(){ try{
-    window.__owlAC=window.__owlAC||new (window.AudioContext||window.webkitAudioContext)();
-    var ac=window.__owlAC; if(ac.state==='suspended')ac.resume();
-    for(var k=0;k<5;k++){ (function(delay){
-      var t=ac.currentTime+delay, len=Math.floor(ac.sampleRate*0.1);
-      var buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
-      for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
-      var s=ac.createBufferSource(); s.buffer=buf;
-      var bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2500+Math.random()*2000; bp.Q.value=7;
-      var g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.2,t+0.004); g.gain.exponentialRampToValueAtTime(0.0001,t+0.1);
-      s.connect(bp); bp.connect(g); g.connect(ac.destination); s.start(t);
-      [3200,4800,6400].forEach(function(f,ix){ var o=ac.createOscillator(); o.type='triangle'; o.frequency.value=f*(0.97+Math.random()*0.06); var og=ac.createGain(); og.gain.setValueAtTime(0.0001,t); og.gain.exponentialRampToValueAtTime(0.05/(ix+1),t+0.006); og.gain.exponentialRampToValueAtTime(0.0001,t+0.09); o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t+0.1); });
-    })(k*(0.06+Math.random()*0.05)); }
-  }catch(e){} };
   window.unlockWinter=function(){
-    owlRattle();
     var w=document.getElementById('lockwrap'); if(w){w.classList.add('open');}
     var c=document.getElementById('lk-cap'); if(c)c.innerHTML='\u2744 Unlocking\u2026';
     setTimeout(function(){ openWinterLaunch();
