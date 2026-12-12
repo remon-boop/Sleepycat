@@ -543,6 +543,18 @@ textarea.adm-inp{min-height:70px;resize:vertical}
 </style>
 </head>
 <body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style id="ld-chrome-style">
+#ld-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;display:block}
+#ld-flash{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 46%,rgba(220,240,255,.95),rgba(140,184,217,0) 60%)}
+.ld-reveal{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;transform:scale(1.16);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.9,.2,1)}
+#loader.reveal .ld-reveal{opacity:1;transform:scale(1)}
+#loader .ld-owl{animation:none!important;margin-bottom:.4rem;filter:drop-shadow(0 6px 30px rgba(140,184,217,.45))}
+#loader .ld-word{background:none;color:#e6eef7}
+#loader .ld-word span{-webkit-text-fill-color:#e6eef7;color:#e6eef7;transform:none!important;background:none}
+.ld-tag{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#8cb8d9;opacity:.8}
+</style>
+
 
 <style id="winter-style">
 /* ===== WINTER CAMPAIGN ===== */
@@ -656,9 +668,13 @@ textarea.adm-inp{min-height:70px;resize:vertical}
 
 
 <div id="loader">
-  <img class="ld-owl" src="owl-mark.svg" alt="OWL WEAR">
-  <div class="ld-word"><span>O</span><span>W</span><span>L</span>&nbsp;<span>W</span><span>E</span><span>A</span><span>R</span></div>
-  <div class="ld-bar"></div>
+  <canvas id="ld-canvas"></canvas>
+  <div id="ld-flash"></div>
+  <div class="ld-reveal">
+    <img class="ld-owl" src="owl-mark.svg" alt="OWL WEAR">
+    <div class="ld-word"><span>O</span><span>W</span><span>L</span>&nbsp;<span>W</span><span>E</span><span>A</span><span>R</span></div>
+    <div class="ld-tag">Wear Your Wisdom</div>
+  </div>
 </div>
 <div id="ptrans"></div>
 <div id="toast" class="">Countdown saved</div>
@@ -2511,9 +2527,8 @@ fetch('content/data.json',{cache:'no-store'}).then(function(r){return r.ok?r.jso
   applyHero();applyCountdown();renderGrids();
   var _nd2=document.getElementById('ndrop-img');if(_nd2)_nd2.src=(IMG['nddrop']||'');
 }).catch(function(){});
-window.addEventListener('load',()=>{
-  setTimeout(()=>{document.getElementById('loader').classList.add('gone');setTimeout(()=>{try{document.getElementById('loader').style.display='none'}catch(e){}},700)},2200);
-});
+/* loader is driven by the chrome-intro module; this is a hard safety net */
+setTimeout(function(){var l=document.getElementById('loader');if(l&&getComputedStyle(l).display!=='none'){l.classList.add('gone');setTimeout(function(){try{l.style.display='none';}catch(e){}},700);}},8000);
 </script>
 
 <script>
@@ -2721,6 +2736,79 @@ function updateAccountUI(){ var btn=document.getElementById('acct-btn'); if(!btn
     else { if(av)av.style.display='none'; if(sv)sv.style.display=''; } }
   else { btn.classList.remove('on'); btn.title='Sign in'; if(av)av.style.display='none'; if(sv)sv.style.display=''; } }
 window.addEventListener('load',function(){ updateAccountUI(); if(OWL_GOOGLE_CLIENT_ID) owlLoadGIS(); });
+</script>
+
+<script type="module">
+(async function(){
+  var loader=document.getElementById('loader'); if(!loader) return;
+  var canvas=document.getElementById('ld-canvas'), flash=document.getElementById('ld-flash');
+  function reveal(){ loader.classList.add('reveal'); if(canvas){canvas.style.transition='opacity .5s ease'; canvas.style.opacity='0';} if(flash){flash.style.opacity='0';} }
+  function hide(){ loader.classList.add('gone'); setTimeout(function(){ try{loader.style.display='none';}catch(e){} }, 760); }
+  var seen=false; try{ seen=!!sessionStorage.getItem('owl_intro'); }catch(e){}
+  var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  if(seen || reduce || !canvas){ setTimeout(function(){ reveal(); setTimeout(hide, seen?420:820); }, 300); return; }
+  try{ sessionStorage.setItem('owl_intro','1'); }catch(e){}
+  try{
+    const THREE = await import('three');
+    const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+    const { EffectComposer } = await import('three/addons/postprocessing/EffectComposer.js');
+    const { RenderPass } = await import('three/addons/postprocessing/RenderPass.js');
+    const { UnrealBloomPass } = await import('three/addons/postprocessing/UnrealBloomPass.js');
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.75));
+    renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x000000);
+    const camera=new THREE.PerspectiveCamera(42, innerWidth/innerHeight, 0.1, 100); camera.position.set(0,0,5.4);
+    const pmrem=new THREE.PMREMGenerator(renderer); scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+    const NOISE=`vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);
+vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);
+vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 hh=1.0-abs(x)-abs(y);
+vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(hh,vec4(0.0));
+vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+vec3 p0=vec3(a0.xy,hh.x);vec3 p1=vec3(a0.zw,hh.y);vec3 p2=vec3(a1.xy,hh.z);vec3 p3=vec3(a1.zw,hh.w);
+vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
+return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}`;
+    const detail = innerWidth<700 ? 22 : 40;
+    const geo=new THREE.IcosahedronGeometry(1.5, detail);
+    const mat=new THREE.MeshStandardMaterial({color:0x9fb8c9, metalness:1.0, roughness:0.04, envMapIntensity:1.35, transparent:true});
+    const U={uTime:{value:0}, uAmp:{value:0.34}};
+    mat.onBeforeCompile=(sh)=>{ sh.uniforms.uTime=U.uTime; sh.uniforms.uAmp=U.uAmp;
+      sh.vertexShader='uniform float uTime;uniform float uAmp;\n'+NOISE+'\n'+sh.vertexShader;
+      sh.vertexShader=sh.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n float e=0.25; float nC=snoise(normal*1.1+uTime*0.3); float n1=snoise((normal+vec3(e,0.,0.))*1.1+uTime*0.3); float n2=snoise((normal+vec3(0.,e,0.))*1.1+uTime*0.3); objectNormal=normalize(objectNormal-vec3((n1-nC),(n2-nC),0.)*uAmp*1.4);');
+      sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n float d=snoise(normal*1.1+uTime*0.3); float d2=snoise(position*2.3-uTime*0.22); transformed+=normal*(d*0.26+d2*0.12)*uAmp;');
+    };
+    const blob=new THREE.Mesh(geo,mat); scene.add(blob);
+    const composer=new EffectComposer(renderer); composer.addPass(new RenderPass(scene,camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),0.6,0.5,0.8));
+    function size(){ renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+    size(); addEventListener('resize',size);
+    var mx=0,my=0,lx=0,ly=0;
+    addEventListener('pointermove',function(e){ mx=(e.clientX/innerWidth-0.5); my=(e.clientY/innerHeight-0.5); U.uAmp.value=Math.min(0.64,U.uAmp.value+0.07); });
+    var t0=performance.now(), revealed=false, flashed=false;
+    (function loop(){
+      var el=(performance.now()-t0)/1000; U.uTime.value=el;
+      lx+=((my*0.5)-lx)*0.06; ly+=((mx*0.7)-ly)*0.06;
+      blob.rotation.y=el*0.25+ly; blob.rotation.x=Math.sin(el*0.3)*0.08+lx;
+      if(el<1.9){ U.uAmp.value+=(0.36-U.uAmp.value)*0.05; }
+      else if(el<2.55){ var k=(el-1.9)/0.65; U.uAmp.value=0.42+k*0.95; blob.scale.setScalar(1-0.78*k); mat.opacity=1-k;
+        if(k>0.5 && !flashed){ flashed=true; flash.style.transition='opacity .16s ease'; flash.style.opacity='.92'; setTimeout(function(){ flash.style.transition='opacity .7s ease'; flash.style.opacity='0'; },150); } }
+      else { blob.visible=false; if(!revealed){ revealed=true; reveal(); setTimeout(hide, 1150); } }
+      if(el<4.5) requestAnimationFrame(loop);
+      if(blob.visible) composer.render();
+    })();
+  }catch(err){ reveal(); setTimeout(hide, 820); }
+})();
 </script>
 
 </body></html>
