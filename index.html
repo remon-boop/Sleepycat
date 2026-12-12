@@ -651,18 +651,47 @@ textarea.adm-inp{min-height:70px;resize:vertical}
 #wlaunch .wt-title .l1{font-size:clamp(46px,11vw,120px)}
 #wlaunch .wt-title .l2{font-size:clamp(24px,6vw,74px)}
 </style>
+<style id="winter-street-style">
+.wl-grid{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:1.8rem 0 .4rem}
+.wl-card{background:rgba(255,255,255,.04);border:1px solid rgba(140,184,217,.25);border-radius:12px;padding:10px;cursor:pointer;width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:.2s;font:inherit}
+.wl-card:hover{border-color:#8cb8d9;transform:translateY(-3px);background:rgba(140,184,217,.08)}
+.wl-card img{width:100%;height:170px;object-fit:cover;border-radius:8px;display:block;background:#0d141c}
+.wl-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:13px;color:#fff}
+.wl-price{font-family:'Space Mono',monospace;font-size:12px;color:#8cb8d9}
+.ws-tape{position:absolute;left:-6%;right:-6%;overflow:hidden;background:#8cb8d9;padding:7px 0;z-index:5;pointer-events:none}
+.ws-tape-top{top:14px;transform:rotate(-1.5deg)}
+.ws-tape-bot{bottom:14px;transform:rotate(1.5deg)}
+.ws-tape-run{display:inline-flex;white-space:nowrap;animation:wsTape 22s linear infinite}
+.ws-tape-run span{font-family:'Barlow Condensed',sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.16em;font-size:13px;color:#06090e;padding:0 .9rem}
+.ws-tape-run span::after{content:"\25C6";margin-left:.9rem;font-size:8px;vertical-align:middle;opacity:.5}
+@keyframes wsTape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lockwrap{position:relative}
+.lk-stamp{position:absolute;top:-8px;right:calc(50% - 158px);transform:rotate(-15deg);font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:clamp(18px,3.4vw,28px);letter-spacing:.08em;color:#ff5a5a;border:3px solid #ff5a5a;border-radius:7px;padding:0 12px;text-transform:uppercase;z-index:6;animation:stampP 2s ease infinite}
+@keyframes stampP{0%,100%{opacity:.82}50%{opacity:1}}
+.lockwrap.open .lk-stamp{opacity:0;transition:opacity .35s}
+.ws-term{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.16em;color:#8cb8d9;margin-top:1.5rem;display:inline-block}
+.ws-term::after{content:"_";animation:wsBlink 1s steps(1) infinite}
+@keyframes wsBlink{50%{opacity:0}}
+@media(max-width:600px){.lk-stamp{right:calc(50% - 112px);font-size:19px}.ws-tape-run span{font-size:11px}}
+</style>
 <div id="wlaunch" role="dialog" aria-label="Winter Collection unlocked">
   <canvas id="wl-canvas"></canvas>
   <button class="wt-close" onclick="closeWinterLaunch()" aria-label="Close">&times;</button>
   <div class="wt-inner">
-    <img class="wl-img" src="" id="wl-img" alt="Ribbed Knit Sweater">
     <p class="wt-eyebrow">Unlocked &middot; Winter 2026</p>
     <h1 class="wt-title"><span class="l1">Winter</span><span class="l2">Is Here</span></h1>
-    <p class="wt-sub">The Ribbed Knit Sweater has dropped &mdash; heavyweight ribbed knit in Brown &amp; Navy. <b style="color:#fff">&#2547;999</b>.</p>
-    <div class="wt-actions" style="margin-top:2rem">
-      <button class="wt-btn primary" onclick="shopWinterDrop()">Shop The Drop &rarr;</button>
-      <button class="wt-btn" onclick="closeWinterLaunch()">Keep Browsing</button>
+    <p class="wt-sub">Two heavyweight winter drops just unlocked &mdash; pick your weapon.</p>
+    <div class="wl-grid">
+      <button class="wl-card" onclick="shopWinter('box-fit-hoodie')">
+        <img id="wl-img-h" alt="Box Fit Hoodie" loading="lazy">
+        <span class="wl-name">Box Fit Hoodie</span><span class="wl-price">&#2547;999</span>
+      </button>
+      <button class="wl-card" onclick="shopWinter('winter-knit')">
+        <img id="wl-img-t" alt="Full Sleeve Tee" loading="lazy">
+        <span class="wl-name">Full Sleeve Tee</span><span class="wl-price">&#2547;999</span>
+      </button>
     </div>
+    <button class="wt-btn" onclick="closeWinterLaunch()" style="margin-top:1.5rem">Keep Browsing</button>
   </div>
 </div>
 
@@ -970,11 +999,13 @@ textarea.adm-inp{min-height:70px;resize:vertical}
 
 <section id="winterSec">
     <canvas id="ws-canvas"></canvas>
+    <div class="ws-tape ws-tape-top"><div class="ws-tape-run"><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span></div></div>
     <div class="ws-in">
-      <p class="ws-eyebrow">// Winter Collection &middot; 2026</p>
-      <h2 class="ws-title"><span class="a">It's Here</span><span class="b">Locked &amp; Loaded</span></h2>
-      <p class="ws-sub">The winter drop is live &mdash; but sealed. Break the lock to reveal it.</p>
+      <p class="ws-eyebrow">&#9888; Restricted &middot; Drop &#8470;001</p>
+      <h2 class="ws-title"><span class="a">Sealed</span><span class="b">For Now</span></h2>
+      <p class="ws-sub">The winter drop is live &mdash; but under lock. Break the seal to reveal it.</p>
       <div class="lockwrap" id="lockwrap" onclick="unlockWinter()" role="button" tabindex="0" aria-label="Unlock the Winter Collection">
+        <span class="lk-stamp">Sealed</span>
         <svg class="lk-svg" viewBox="0 0 480 236" xmlns="http://www.w3.org/2000/svg">
           <g class="lk-chain lk-chainL">
             <ellipse cx="40" cy="150" rx="17" ry="10"/><ellipse cx="74" cy="150" rx="17" ry="10"/>
@@ -989,9 +1020,11 @@ textarea.adm-inp{min-height:70px;resize:vertical}
           <circle class="lk-key" cx="240" cy="158" r="8"/>
           <rect class="lk-key" x="236" y="162" width="8" height="22" rx="3"/>
         </svg>
-        <p class="lk-cap" id="lk-cap">&#128274; Tap the lock to unlock the drop</p>
+        <p class="lk-cap" id="lk-cap">&#128274; Tap the lock to break the seal</p>
       </div>
+      <p class="ws-term" id="ws-term">&gt; ACCESS: LOCKED</p>
     </div>
+    <div class="ws-tape ws-tape-bot"><div class="ws-tape-run"><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span><span>Sealed Drop</span><span>Do Not Open</span><span>Winter 2026</span><span>Restricted</span></div></div>
   </section>
 
 <style>
@@ -2591,12 +2624,13 @@ setTimeout(function(){var l=document.getElementById('loader');if(l&&getComputedS
   var WL_IMG='tryon_none';
   window.openWinterLaunch=function(){
     var m=document.getElementById('wlaunch'); if(!m) return;
-    var img=document.getElementById('wl-img');
-    try{ if(img && typeof IMG!=='undefined' && IMG['wk1']) img.src=IMG['wk1']; else if(img && typeof resolveImg==='function') img.src=resolveImg('wk1'); }catch(e){}
+    function setimg(id,key){var e=document.getElementById(id); if(!e)return; try{ e.src=(typeof IMG!=='undefined'&&IMG[key])?IMG[key]:(typeof resolveImg==='function'?resolveImg(key):''); }catch(x){} }
+    setimg('wl-img-h','bh1'); setimg('wl-img-t','wk1');
     m.style.display='flex'; requestAnimationFrame(function(){m.classList.add('show');});
     snow(document.getElementById('wl-canvas'),9000);
     if(window.gtag)gtag('event','winter_unlock');
   };
+  window.shopWinter=function(id){ closeWinterLaunch(); if(window.openProduct)openProduct(id); };
   window.closeWinterLaunch=function(){
     var m=document.getElementById('wlaunch'); if(!m) return; m.classList.remove('show');
     setTimeout(function(){m.style.display='none';},700);
