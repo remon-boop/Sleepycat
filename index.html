@@ -185,6 +185,9 @@ input,select{font-family:'Barlow',sans-serif}
 .szrow{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.6rem}
 .szbtn{background:transparent;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.45);font-family:'Space Mono',monospace;font-size:9px;padding:9px 15px;transition:all .2s;position:relative}
 .szbtn:hover,.szbtn.on{background:#fff;color:#000;border-color:#fff}
+.szbtn.oos{color:rgba(255,255,255,.22);border-color:rgba(255,255,255,.08);cursor:not-allowed;text-decoration:line-through;text-decoration-color:rgba(255,80,80,.7)}
+.szbtn.oos:hover{background:transparent;color:rgba(255,255,255,.22);border-color:rgba(255,255,255,.08)}
+.szbtn.oos::after{content:'Sold out';position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:6.5px;letter-spacing:.12em;color:#ff5a5a;white-space:nowrap;text-decoration:none}
 .szbtn.suggested::after{content:'✦';position:absolute;top:-7px;right:-4px;font-size:9px;color:#fff}
 .colrow{display:flex;gap:.6rem;margin-bottom:1.8rem;align-items:center}
 .coldot{width:26px;height:26px;border-radius:50%;border:2px solid transparent;outline:1px solid rgba(255,255,255,.2);outline-offset:2px;transition:all .2s;cursor:pointer}
@@ -1867,6 +1870,7 @@ function openProduct(id){
   document.getElementById('pd-colors').innerHTML=p.colors.map((c,i)=>
     `<div class="coldot${i===0?' on':''}" style="background:${c.hex}" data-cn="${c.name}" onclick="pdSelColor(this)"></div>`).join('')+
     `<span class="colname" id="pd-colname">${p.colors[0].name}</span>`;
+  applySizeStock();
   document.getElementById('pd-desc').textContent=p.desc;
   document.getElementById('pd-fabric').textContent=p.fabric;
   document.getElementById('pd-add-txt').textContent='Add to Bag';
@@ -1909,7 +1913,25 @@ function pdThumb(i){
   clearInterval(pdSlideInt); pdSlideInt=null;
   if(pdSlideImgs.length>1) pdSlideInt=setInterval(()=>pdShow(pdSlideIdx+1),3500);
 }
+// Out-of-stock: productId -> { colorName: [sizes...] }
+var OWL_OOS={
+  'box-fit-hoodie':{'Black':['M']},
+  'winter-knit':{'Brown':['M']}
+};
+function owlIsOOS(id,color,size){var m=OWL_OOS[id];return !!(m&&m[color]&&m[color].indexOf(size)!==-1);}
+function applySizeStock(){
+  if(!currentProduct)return;
+  document.querySelectorAll('#pd-sizes .szbtn').forEach(function(b){
+    var oos=owlIsOOS(currentProduct.id,pdColor,b.dataset.sz);
+    b.classList.toggle('oos',oos);
+    b.disabled=oos;
+    if(oos){b.title=pdColor+' / '+b.dataset.sz+' — sold out';b.setAttribute('aria-disabled','true');
+      if(b.classList.contains('on')){b.classList.remove('on','suggested');if(pdSize===b.dataset.sz)pdSize=null;}}
+    else{b.removeAttribute('title');b.removeAttribute('aria-disabled');}
+  });
+}
 function pdSelSize(btn){
+  if(btn.classList.contains('oos')||btn.disabled){toast('That size is sold out in '+pdColor);return;}
   document.querySelectorAll('#pd-sizes .szbtn').forEach(b=>b.classList.remove('on'));
   btn.classList.add('on');
   pdSize=btn.dataset.sz;
@@ -1919,6 +1941,7 @@ function pdSelColor(dot){
   dot.classList.add('on');
   pdColor=dot.dataset.cn;
   document.getElementById('pd-colname').textContent=pdColor;
+  applySizeStock();
 }
 
 // ═══ SIZE FINDER (height + weight → suggested size) ═══
@@ -1966,6 +1989,7 @@ function findSize(){
     b.classList.remove('suggested','on');
     if(b.dataset.sz===size){b.classList.add('suggested','on');pdSize=size;}
   });
+  applySizeStock();
   toast('We suggest size '+size+' for you');
 }
 
@@ -1999,6 +2023,7 @@ function rmI(i){cart.splice(i,1);sv('ow_cart',cart);renderCart();toast('Item rem
 function addFromPD(){
   if(!currentProduct)return;
   if(!pdSize){toast('Please select a size first');return;}
+  if(owlIsOOS(currentProduct.id,pdColor,pdSize)){toast(pdColor+' / '+pdSize+' is sold out — pick another');return;}
   const ex=cart.find(x=>x.name===currentProduct.name&&x.size===pdSize&&x.color===pdColor);
   if(ex)ex.qty++;
   else cart.push({name:currentProduct.name,price:currentProduct.price,size:pdSize,color:pdColor,qty:1,img:IMG[currentProduct.imgs[0]]});
